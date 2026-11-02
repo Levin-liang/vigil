@@ -38,7 +38,7 @@
   "plugins": {
     "updater": {
       "endpoints": [
-        "https://github.com/vigilwick/vigilwick/releases/latest/download/latest.json"
+        "https://github.com/Levin-liang/vigil/releases/latest/download/latest.json"
       ],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDFEODdENjVCQUU3NjY3M0UKUldRK1ozYXVXOWFISFdmQUE5Smw5Uk9ObVZBKzdCLzN0VkEvVlpsL1NZK2RHS2NqSy8zSXJOTGkK"
     }

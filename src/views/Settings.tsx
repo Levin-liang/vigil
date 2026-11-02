@@ -581,14 +581,14 @@ export function SettingsView({ snapshot }: { snapshot: Snapshot }) {
 
                   <Row
                     title="GitHub"
-                    desc="github.com/vigilwick/vigilwick"
+                    desc="github.com/Levin-liang/vigil"
                     control={
                       <button
                         className="btn btn--sm btn--secondary"
                         type="button"
                         onClick={() => {
                           void api.openExternal(
-                            "https://github.com/vigilwick/vigilwick",
+                            "https://github.com/Levin-liang/vigil",
                           );
                         }}
                       >
