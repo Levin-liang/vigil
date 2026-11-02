@@ -1,0 +1,110 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - run: pnpm install --frozen-lockfile
+
+      # 需要在仓库 Secrets 中配置：
+      #   TAURI_SIGNING_PRIVATE_KEY          ~/.tauri/vigil.key 的内容
+      #   TAURI_SIGNING_PRIVATE_KEY_PASSWORD 生成密钥时设置的密码（当前为空）
+      - name: Build and publish
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_TRIPLE: universal-apple-darwin
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v__VERSION__
+          releaseName: "Vigil v__VERSION__"
+          releaseBody: |
+            ## Vigil v__VERSION__
+
+            macOS 13+ · Universal (Apple Silicon / Intel) · Windows 10+
+
+            macOS 首次打开需右键 →「打开」；Windows 可能触发 SmartScreen，选择「更多信息 → 仍要运行」。
+
+            > 替换下面的仓库地址后再发布。
+          releaseDraft: true
+          prerelease: false
+          args: --target universal-apple-darwin
+
+  release-windows:
+    permissions:
+      contents: write
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build and publish
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v__VERSION__
+          releaseName: "Vigil v__VERSION__"
+          # MSI 是 per-machine 安装，更新会弹 UAC；改用 NSIS（默认 currentUser）更顺滑。
+          updaterJsonPreferNsis: true
+          releaseBody: |
+            ## Vigil v__VERSION__
+
+            macOS 13+ · Universal (Apple Silicon / Intel) · Windows 10+
+
+            macOS 首次打开需右键 →「打开」；Windows 可能触发 SmartScreen，选择「更多信息 → 仍要运行」。
+
+            > 替换下面的仓库地址后再发布。
+          releaseDraft: true
+          prerelease: false
