@@ -1,6 +1,6 @@
 [package]
 name = "vigil"
-version = "0.1.0"
+version = "0.1.1"
 description = "Vigil 守烛 · 替你持一盏灯，等任务跑完"
 authors = ["Vigil contributors"]
 license = "MIT"

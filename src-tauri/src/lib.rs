@@ -213,7 +213,9 @@ fn start_ticker(core: Arc<Core>) {
             } else {
                 Duration::from_secs(30)
             };
-            if core.active_count() > 0 && last_battery_poll.elapsed() >= battery_interval {
+            if (core.active_count() > 0 || core.low_battery_blocked())
+                && last_battery_poll.elapsed() >= battery_interval
+            {
                 last_battery_poll = Instant::now();
                 let outcome = core.poll_battery();
                 if !outcome.released.is_empty() {

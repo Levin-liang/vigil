@@ -767,20 +767,9 @@ impl Core {
         outcome
     }
 
-    pub fn refresh_battery(&self) {
-        let info = platform::read_battery();
-        let changed = {
-            let mut store = self.store();
-            if store.battery == info {
-                false
-            } else {
-                store.battery = info;
-                true
-            }
-        };
-        if changed {
-            self.after_change();
-        }
+    /// 读取电池并同步低电量保护状态；界面主动刷新时也会解除已恢复的暂停。
+    pub fn refresh_battery(&self) -> BatteryOutcome {
+        self.poll_battery()
     }
 
     pub fn expire_sessions(&self) -> bool {
@@ -1039,6 +1028,10 @@ impl Core {
     pub fn active_count(&self) -> usize {
         let store = self.store();
         store.tasks.len() + usize::from(store.manual.is_some())
+    }
+
+    pub fn low_battery_blocked(&self) -> bool {
+        self.store().low_battery_blocked
     }
 
     pub fn auto_screensaver_open(&self) -> bool {

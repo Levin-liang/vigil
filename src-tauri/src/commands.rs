@@ -43,12 +43,18 @@ pub fn snapshot(core: State<'_, Arc<Core>>) -> Snapshot {
 
 #[tauri::command]
 pub fn refresh_battery(core: State<'_, Arc<Core>>) {
-    core.refresh_battery();
+    let outcome = core.refresh_battery();
+    if !outcome.released.is_empty() {
+        core.notify_low_battery(outcome.released.len());
+    }
 }
 
 pub fn refresh_battery_for_ui(app: &AppHandle) {
     if let Some(core) = app.try_state::<Arc<Core>>() {
-        core.refresh_battery();
+        let outcome = core.refresh_battery();
+        if !outcome.released.is_empty() {
+            core.notify_low_battery(outcome.released.len());
+        }
     }
 }
 
